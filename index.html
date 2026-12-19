@@ -2558,6 +2558,9 @@ html[dir=rtl] .setup .tagl{font-family:'LOL Readex',sans-serif;letter-spacing:0;
 .nb-code .nb-shout{text-align:center}
 .nb-wall{font-size:22px}.nb-top>.nb-sum{font-size:26px}
 .code5 .dc-note{position:absolute;top:calc(100% + 22px);inset-inline-end:0;width:760px;text-align:end;font-size:27px;font-style:italic;line-height:1.3;color:var(--ink-soft)}
+/* presenting on a touch screen: no double-tap zoom, no pinch (20 Dec 2026) */
+html.lol-nozoom,html.lol-nozoom body,html.lol-nozoom #stage{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+html.lol-nozoom #stage{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 
 /* =====================================================================
    THE LIBRARY OF LIGHT — onestory.css  (paste verbatim inside <style>, after stories.css)
@@ -28257,6 +28260,40 @@ function trimRoad(R){let k=0;const out=road75(R).filter(s=>!TRIM_OUT(s)),im=out.
       const p0=downPos;setTimeout(()=>{if(state.mode==='road'&&state.pos===p0)document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true}))},0);   /* same as pressing Space (so steps that reveal in parts still do), and only if nothing else on this screen already moved on */
     }catch(err){console.error('clicknext',err)}
   });
+})();
+/* ===== TOUCH (John, 20 Dec 2026: presenting from a phone or iPad) =====
+   1. Tap the right edge of the screen = next, the left edge = back, like a slide app. This works even over the bookshelf,
+      so a tap near the edge never opens a book by mistake. Buttons on the edges (top bar, score chips) still work as buttons.
+   2. No pinch-zoom and no double-tap zoom in the presentation (zooming broke the screen). Study keeps normal zoom.
+   3. If the screen size changes (rotate, zoom, address bar), the slide is fitted again. */
+(function(){
+  let touch=false;
+  stage.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'||e.pointerType==='pen'},true);
+  const EDGE_BTN='button,a,input,select,textarea,[role=button],.chip,#topbar,#crumb,#scorebar,.scorebar,#hud';
+  stage.addEventListener('click',e=>{
+    try{
+      if(!touch||state.mode!=='road')return;
+      if(Overlay.isOpen()||blackOn||Drill.busy)return;
+      if(window.QRHome&&QRHome.isOpen())return;
+      if(e.target.closest(EDGE_BTN))return;
+      const s=curStep();if(s&&(s.game||s.teamKeys))return;   /* rounds: taps pick answers */
+      const W=innerWidth,x=e.clientX;
+      const right=x>W*0.82,left=x<W*0.12;if(!right&&!left)return;
+      e.stopImmediatePropagation();e.preventDefault();
+      if(right)document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true}));
+      else document.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft',key:'ArrowLeft',bubbles:true}));
+    }catch(err){console.error('tapzones',err)}
+  },true);
+  /* no zoom while presenting */
+  const vp=document.querySelector('meta[name=viewport]'),VP0=vp?vp.getAttribute('content'):'';
+  function lockZoom(){const on=state.mode==='road';if(vp)vp.setAttribute('content',on?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover':VP0);
+    document.documentElement.classList.toggle('lol-nozoom',on)}
+  ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(state.mode==='road')e.preventDefault()},{passive:false}));
+  document.addEventListener('touchmove',e=>{if(state.mode==='road'&&e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+  let lastEnd=0;document.addEventListener('touchend',e=>{if(state.mode!=='road')return;const t=Date.now();if(t-lastEnd<320&&!e.target.closest('input,textarea'))e.preventDefault();lastEnd=t},{passive:false});
+  setInterval(lockZoom,800);lockZoom();
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{fit()}catch(e){}});
+  addEventListener('orientationchange',()=>setTimeout(()=>{try{fit()}catch(e){}},300));
 })();
 
 /* ---- 36-where.js ---- */
