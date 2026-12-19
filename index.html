@@ -28229,6 +28229,36 @@ function trimRoad(R){let k=0;const out=road75(R).filter(s=>!TRIM_OUT(s)),im=out.
   if(im>=0&&!out.some(s=>s.seg==='maps2'))out.splice(im+1,0,...MAP2_STEPS());
   return out.map(s=>{if(s.type==='game'&&/^Round \d+$/.test(s.label[0]||'')){k++;return Object.assign({},s,{label:['Round '+k].concat(s.label.slice(1))})}return s})}
 
+/* ---- 35e-clicknext.js ---- */
+/* ===== CLICK ANYWHERE = NEXT (John, 20 Dec 2026): in the presentation, a click or tap on empty space moves on, like a slide show.
+   Not on buttons, links, inputs or anything clickable (cursor: pointer), not during a game round (clicks pick answers there),
+   not in Study / drill mode, not while a menu or the board is open, and not when the user is selecting text. ===== */
+(function(){
+  const SKIP='button,a,input,select,textarea,label,summary,[role=button],[data-act],[data-s],[data-gk],[data-sec],[data-team],[data-jump],[data-k],[tabindex],.chip,.pick,#topbar,#crumb,#hud,#scorebar,.scorebar,.nb,.lb,.qr,.qrhome';
+  function clickable(t){
+    if(t.closest(SKIP))return true;
+    for(let n=t;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){
+      try{if(getComputedStyle(n).cursor==='pointer')return true}catch(e){}
+      if(n.id==='stage')break}
+    return false}
+  let downX=0,downY=0,downT=0,downPos=-1;
+  stage.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;downT=Date.now();downPos=state.pos},true);
+  stage.addEventListener('click',e=>{
+    try{
+      if(e.button!==0||e.defaultPrevented)return;
+      if(state.mode!=='road')return;
+      if(Overlay.isOpen()||blackOn||Drill.busy)return;
+      if(window.QRHome&&QRHome.isOpen())return;
+      if(window.LOLRiver&&LOLRiver.isOpen&&LOLRiver.isOpen())return;
+      const s=curStep();if(!s||s.game||s.teamKeys||s.click)return;
+      if(Math.abs(e.clientX-downX)>8||Math.abs(e.clientY-downY)>8||Date.now()-downT>700)return;   /* a drag or a long press, not a tap */
+      const sel=window.getSelection&&String(window.getSelection());if(sel)return;
+      if(clickable(e.target))return;
+      const p0=downPos;setTimeout(()=>{if(state.mode==='road'&&state.pos===p0)document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true}))},0);   /* same as pressing Space (so steps that reveal in parts still do), and only if nothing else on this screen already moved on */
+    }catch(err){console.error('clicknext',err)}
+  });
+})();
+
 /* ---- 36-where.js ---- */
 /* =====================================================================
    THE LIBRARY OF LIGHT — enh8 #8 (Nov 28): "Where did it happen?" closes the Maps lens (mapzoom: after the shelves; Round 5 on 60+, Round 4 on 45).
