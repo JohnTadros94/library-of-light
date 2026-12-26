@@ -2951,7 +2951,11 @@ html.lol-nozoom #stage{-webkit-user-select:none;user-select:none;-webkit-tap-hig
 .jb-st{top:232px}.jb-lanes{top:388px;height:664px}
 .jb-th,.jb-th-g,.jb-guide{transform:none}
 .jb-rank,.jb-hint,.jb-bar{display:none!important}
-.jb-rail,.jb-fill{width:1168px}
+.jb-rail,.jb-fill{width:1098px}
+.jb-mi{border-color:var(--ink-soft);color:var(--ink-soft)}.jb-mi:hover{background:var(--ink-soft);color:var(--bg)}
+.jb-lanes .jb-lb{gap:6px}.jb-lanes .jb-lb .jb-p{padding-inline:6px;min-width:52px}
+.jb-tot .jb-in{width:96px!important}.jb-live{left:42px!important;top:94px!important}html[dir=rtl] .jb-nine .jb-nm{font-size:20px}
+.jb-nm{font-size:28px}.jb-nine .jb-seal{transform:scale(.86)}.jb-nine .jb-nm{font-size:26px}.jb-nine .jb-thr{font-size:27px}
 .jb-who{width:280px}
 .jb-who .jb-name{font-size:40px}.jb-who .jb-pts{font-size:52px}
 .jb-lanes.n5 .jb-who .jb-name{font-size:36px}.jb-lanes.n5 .jb-who .jb-pts{font-size:46px}
@@ -10538,7 +10542,9 @@ window.I18N_AR_UX={
   "Time’s up! Space to finish":"الوقت خلص! دوس المسافة علشان نخلّص",
   "Wrong: which team?":"غلط: أنهي فريق؟",
   "How it works":"اللعب إزاي؟",
-  "Custom:":"رقم تاني:",
+  "Custom:":"رقم تاني:","Total score:":"المجموع الكلي:","Total score":"المجموع الكلي","Split over 9":"قسّم على ٩","Automatic stations":"المحطات أوتوماتيك",
+  "goes first next":"هيبدأ المرة الجاية","goes first":"هيبدأ","gets the second try":"ليه المحاولة التانية","answers the next question":"هيجاوب السؤال الجاي","answers now":"بيجاوب دلوقتي",
+  "Click a team to start with it · Space: first question":"دوس على فريق عشان تبدأ بيه • المسافة: أول سؤال","Click a team to start with it · Space: lights off":"دوس على فريق عشان تبدأ بيه • المسافة: اطفي النور","Erase the saved scores? Click again":"تمسح النقط المحفوظة؟ دوس تاني",
   "Add":"زوّد",
   "Continue on another laptop":"كمّل على لابتوب تاني",
   "These buttons change the real score":"الزراير دي بتغيّر النقط الحقيقية",
@@ -15400,7 +15406,14 @@ window.Journey=(function(){
   var lastRk=[],lLog=[],link=null;
   /* ONE number per screen: while a session runs, everything (lane number, token, "to next", crossings, thresholds) comes from the session score */
   function liveOn(){return !!(link&&link.active())}
-  function TH(){load();if(liveOn()){if(S.liveThr&&S.liveThr.length===9)return S.liveThr;if(link.autoThr){var a=link.autoThr();if(a&&a.length===9)return a}}return S.thr}
+  /* 26 Dec: the host writes one total (9000) and it is split over the 9 stations: 1000, 2000 … 9000. Kept in storage; empty = automatic */
+  function totThr(){var a=[],i;for(i=1;i<=9;i++)a.push(Math.round(S.total*i/9));return a}
+  function digits(v){return String(v).replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[^0-9]/g,'')}
+  function totTxt(){var v=String(S.total||'');return v&&window.I18N&&I18N.rtl&&I18N.num?I18N.num(v):v}
+  function setTotal(v){load();var n=Math.min(999999,+digits(v)||0);if(n&&n<9)n=9;if(n===(S.total||0)&&!S.liveThr)return false;S.total=n||null;S.liveThr=null;save();if(open_){build();toast(n?'Each station: '+Math.round(n/9):'Automatic stations')}renderBar();return true}
+  function renderBar(){try{renderScore()}catch(e){}}
+  function off(){return TH()[0]>0?1:0}   /* with a total, Creation is reached too: the teams start one step before it */
+  function TH(){load();if(S.total&&!(S.liveThr&&S.liveThr.length===9))return totThr();if(liveOn()){if(S.liveThr&&S.liveThr.length===9)return S.liveThr;if(link.autoThr){var a=link.autoThr();if(a&&a.length===9)return a}}return S.thr}
   function val(i){var t=S.teams[i];return liveOn()&&link.score?link.score(t.name):t.pts}   /* host session link: {active(),add(name,d)->actual,score(name)}; when active, board buttons also change the session score */
   function OS(){return window.OneStory}
   var ORD=[null,'1st','2nd','3rd','4th','5th','6th','7th','8th'];
@@ -15419,9 +15432,9 @@ window.Journey=(function(){
     o.log=Array.isArray(o.log)?o.log.slice(-200):[];o.fed=o.fed||{};o.custom=+o.custom||25;o.scale=+o.scale>0?+o.scale:.25;o.bar=o.bar!==false;return o}
   function load(){if(S)return S;var o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){o=null}S=valid(o)?clean(o):fresh();return S}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-  function stationOf(p){var i,k=0,T=TH();for(i=0;i<9;i++)if(p>=T[i])k=i;return k}
+  function stationOf(p){var T=TH(),i,k=T[0]>0?-1:0;for(i=0;i<9;i++)if(p>=T[i])k=i;return k}
   /* position 0..8 (fractional) along the track */
-  function posOf(p){var k=stationOf(p),T=TH();if(k>=8)return 8;return k+Math.min(1,(p-T[k])/(T[k+1]-T[k]))}
+  function posOf(p){var k=stationOf(p),T=TH(),z=off();if(k>=8)return 8+z;if(k<0)return Math.max(0,p/T[0]);if(z)return 1+k+Math.min(1,(p-T[k])/(T[k+1]-T[k]));return k+Math.min(1,(p-T[k])/(T[k+1]-T[k]))}
   function teamIdx(t){load();if(typeof t==='number')return t>=1&&t<=S.teams.length?t-1:-1;var n=String(t).trim().toLowerCase(),i;for(i=0;i<S.teams.length;i++)if(S.teams[i].name.trim().toLowerCase()===n)return i;return -1}
   function snd(kind){try{if(typeof Snd!=='undefined'&&Snd.ok&&Snd.ok()){if(kind==='arrive')Snd.cue('stationCross');else if(kind==='add')Snd.cue('pointsAdd');else if(kind==='undo')Snd.cue('undo');return}}catch(e){}
     try{if(OS())OS().cue(kind==='arrive'?'harp':kind==='add'?'pluck':'creak')}catch(e){}}
@@ -15444,45 +15457,46 @@ window.Journey=(function(){
     return crossed}
   function undo(){load();if(liveOn()){var q=lLog.pop();if(!q){toast('Nothing to undo');return false}link.add(q.name,-q.d);closeArrival(true);arrQ=[];if(open_){paint();snd('undo');toast('Undone: '+q.name+' '+(q.d>0?'\u2212':'+')+Math.abs(q.d))}return true}
     var l=S.log.pop();if(!l){toast('Nothing to undo');return false}var t=S.teams[l.i];if(t)t.pts=Math.max(0,t.pts-l.d);if(l.n==='live'&&t&&link&&link.active()){link.add(t.name,-l.d);var fk=t.name.trim().toLowerCase();S.fed[fk]=(S.fed[fk]||0)-l.d/S.scale}save();closeArrival(true);arrQ=[];if(open_){paint();snd('undo');toast('Undone: '+(t?t.name:'')+' '+(l.d>0?'−':'+')+Math.abs(l.d))}return true}
-  function setTeams(list){load();var old=S.teams;S.teams=list.slice(0,8).map(function(t,i){return {name:String(t.name||NAMES[i]).slice(0,14),color:t.color||COLORS[i],pts:old[i]?old[i].pts:(+t.pts||0)}});S.log=[];S.liveThr=null;lLog=[];clean(S);save();if(open_)build()}
+  function setTeams(list){load();var old=S.teams;S.teams=list.slice(0,8).map(function(t,i){return {name:String(t.name||NAMES[i]).slice(0,14),color:t.color||COLORS[i],pts:old[i]?old[i].pts:(+t.pts||0)}});S.log=[];lLog=[];clean(S);save();if(open_)build()}
   function setThresholds(a){load();if(!a||a.length!==9)return false;S.thr=a.map(Number);clean(S);save();if(open_)build();return true}
   function spread(target){target=Math.max(80,Math.round(+target)||2000);var a=[],i;for(i=0;i<9;i++)a.push(Math.round(target*i/8/10)*10);if(liveOn()){load();S.liveThr=a;S.liveThr[0]=0;save();if(open_)build();return true}return setThresholds(a)}
   function rename(a,b){load();var x=String(a).trim().toLowerCase(),y=String(b).trim().toLowerCase();if(x!==y&&S.fed[x]!==undefined){S.fed[y]=S.fed[x];delete S.fed[x];save()}}
   function feed(teams,scale){load();scale=+scale>0?+scale:S.scale;var n=0;(teams||[]).forEach(function(st){var i=teamIdx(st.name);if(i<0)return;var k=st.name.trim().toLowerCase(),was=S.fed[k]||0,d=Math.round((st.score-was)*scale);S.fed[k]=st.score;if(d){add(i+1,d,'session');n+=d}});save();return n}
   /* the copyable code: 'LOLJ1.' + base64(JSON). Unicode-safe. */
-  function exportCode(){load();var o={v:1,teams:S.teams,thr:S.thr,fed:S.fed,custom:S.custom,scale:S.scale};return 'LOLJ1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+  function exportCode(){load();var o={v:1,teams:S.teams,thr:S.thr,fed:S.fed,custom:S.custom,scale:S.scale,total:S.total||null,liveThr:S.liveThr||null};return 'LOLJ1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
   function importCode(txt){try{var m=/LOLJ1\.([A-Za-z0-9+\/=]+)/.exec(String(txt).replace(/\s+/g,''));if(!m)return false;var o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!valid(o))return false;o.log=[];o.bar=S?S.bar:true;S=clean(o);save();if(open_)build();return true}catch(e){return false}}
 
   /* ---------------------------------------------------------------- the board */
-  var X0=372,X1=1540;
-  function SX(p){return X0+(X1-X0)*p/8}
+  var X0=372,X1=1470;
+  function SX(p){return X0+(X1-X0)*p/(8+off())}
+  function SS(i){return SX(i+off())}   /* x of station i */
   function host(){return document.getElementById('mirror')||document.getElementById('stage')||document.body}
   function build(){
-    load();lastRk=[];if(!root){root=document.createElement('div');root.className='jb';host().appendChild(root);root.addEventListener('click',onClick);root.addEventListener('input',onInput)}
+    load();lastRk=[];if(!root){root=document.createElement('div');root.className='jb';host().appendChild(root);root.addEventListener('click',onClick);root.addEventListener('input',onInput);root.addEventListener('change',function(e){if(e.target.getAttribute('data-f')==='total'){var v=e.target.value;setTimeout(function(){if(open_)setTotal(v)},120)}})}
     var n=S.teams.length,i,h='',o=OS();
     h+='<div class="jb-bg"></div>';
     h+='<div class="jb-top"><div class="jb-title display">Scores</div><div class="jb-sub">Each team walks through the story as it wins points</div>'
-      +'<div class="jb-tools"><label class="jb-cu">Custom:<input class="jb-in" data-f="custom" type="text" inputmode="numeric" dir="ltr" value="'+(window.I18N&&I18N.rtl&&I18N.num?I18N.num(String(S.custom)):S.custom)+'" aria-label="Custom points"></label><button class="jb-b jb-undo" data-a="undo">Undo (Z)</button><button class="jb-b" data-a="settings">Settings</button><button class="jb-b" data-a="code">Continue on another laptop</button><button class="jb-b jb-x" data-a="close" aria-label="Close the board">Close ✕</button></div></div>';
+      +'<div class="jb-tools"><label class="jb-cu jb-tot">Total score:<input class="jb-in" data-f="total" type="text" inputmode="numeric" dir="ltr" value="'+totTxt()+'" placeholder="'+TH()[8]+'" aria-label="Total score"></label><button class="jb-b" data-a="total">Split over 9</button><label class="jb-cu">Custom:<input class="jb-in" data-f="custom" type="text" inputmode="numeric" dir="ltr" value="'+(window.I18N&&I18N.rtl&&I18N.num?I18N.num(String(S.custom)):S.custom)+'" aria-label="Custom points"></label><button class="jb-b jb-undo" data-a="undo">Undo (Z)</button><button class="jb-b" data-a="settings">Settings</button><button class="jb-b" data-a="code">Continue on another laptop</button><button class="jb-b jb-x" data-a="close" aria-label="Close the board">Close ✕</button></div></div>';
     /* the track */
     h+='<svg class="jb-svg" viewBox="0 0 1920 1080" aria-hidden="true"><path class="jb-th-g" d="M'+(X0-70)+' 232H'+(X1+70)+'"/><path class="jb-th" d="M'+(X0-70)+' 232H'+(X1+70)+'"/>';
-    for(i=0;i<9;i++)h+='<path class="jb-guide" d="M'+SX(i)+' 372V'+(S.bar?950:1040)+'"/>';
+    for(i=0;i<9;i++)h+='<path class="jb-guide" d="M'+SS(i)+' 372V'+(S.bar?950:1040)+'"/>';
     h+='</svg><div class="jb-stations">';
-    for(i=0;i<9;i++)h+='<div class="jb-st" data-k="'+i+'" style="left:'+SX(i)+'px"><div class="jb-seal">'+(o?o.sealHTML(i+1):'')+'</div><b class="jb-no num">'+(i+1)+'</b><div class="jb-nm display">'+esc(stn(i).name)+'</div><div class="jb-thr num">'+(i?TH()[i]:'start')+'</div></div>';
+    for(i=0;i<9;i++)h+='<div class="jb-st" data-k="'+i+'" style="left:'+SS(i)+'px"><div class="jb-seal">'+(o?o.sealHTML(i+1):'')+'</div><b class="jb-no num">'+(i+1)+'</b><div class="jb-nm display">'+esc(stn(i).name)+'</div><div class="jb-thr num">'+(i||off()?TH()[i]:'start')+'</div></div>';
     h+='</div><div class="jb-lanes n'+n+'" style="--n:'+n+'">';
     for(i=0;i<n;i++)h+='<div class="jb-lane" data-i="'+i+'" style="--team:'+S.teams[i].color+'"><div class="jb-who"><b class="jb-dg jb-tnum num">'+(i+1)+'</b><span class="jb-name display">'+esc(S.teams[i].name)+'</span><span class="jb-pts num"></span><span class="jb-sub2"><span class="jb-rk"></span><span class="jb-next"></span></span></div>'
-      +'<div class="jb-rail"></div><div class="jb-fill"></div>'+[0,1,2,3,4,5,6,7,8].map(function(k){return '<i class="jb-pip" style="left:'+SX(k)+'px"></i>'}).join('')
-      +'<div class="jb-lb">'+[10,50,100,'c'].map(function(p){return '<button class="jb-p'+(p==='c'?' jb-pc':'')+'" data-a="add" data-i="'+i+'" data-p="'+p+'">'+(p==='c'?'Add':'+'+p)+'</button>'}).join('')+'</div>'
+      +'<div class="jb-rail"></div><div class="jb-fill"></div>'+[0,1,2,3,4,5,6,7,8].map(function(k){return '<i class="jb-pip" style="left:'+SS(k)+'px"></i>'}).join('')
+      +'<div class="jb-lb">'+[-25,25,50,100,150,'c'].map(function(p){return '<button class="jb-p'+(p==='c'?' jb-pc':p<0?' jb-mi':'')+'" data-a="add" data-i="'+i+'" data-p="'+p+'">'+(p==='c'?'Add':p<0?'\u2212'+(-p):'+'+p)+'</button>'}).join('')+'</div>'
       +'<div class="jb-tok"><span>'+esc(window.I18N&&I18N.initial?I18N.initial(S.teams[i].name):S.teams[i].name.charAt(0).toUpperCase())+'</span><em class="jb-fl"></em></div></div>';
     h+='</div>';
     h+='<div class="jb-live"><span>These buttons change the real score</span></div>';
-    h+='<div class="jb-hint">1–'+n+' pick a team · Q +10 · W +50 · E +100 · R custom · Z undo · Esc close</div>';
+    h+='<div class="jb-hint">1–'+n+' pick a team · Q +25 · W +50 · E +100 · T +150 · R custom · Z undo · Esc close</div>';
     h+='<div class="jb-arr" hidden></div><div class="jb-panel" hidden></div><div class="jb-toast"></div>';
-    root.innerHTML=h;root.classList.add('jb-raw');paint();void root.offsetWidth;root.classList.remove('jb-raw')}
+    root.innerHTML=h;root.classList.toggle('jb-nine',!!off());root.classList.add('jb-raw');paint();void root.offsetWidth;root.classList.remove('jb-raw')}
   function paint(){
-    if(!root)return;var n=S.teams.length,i,lanes=root.querySelectorAll('.jb-lane'),far=0,order=S.teams.map(function(t,j){return j}).sort(function(a,b){return val(b)-val(a)});
+    if(!root)return;var n=S.teams.length,i,lanes=root.querySelectorAll('.jb-lane'),far=off()?-1:0,order=S.teams.map(function(t,j){return j}).sort(function(a,b){return val(b)-val(a)});
     root.classList.toggle('jb-nobar',!S.bar);
     for(i=0;i<n;i++){var t=S.teams[i],p=posOf(val(i)),k=stationOf(val(i)),L=lanes[i];if(!L)continue;far=Math.max(far,k);
-      L.style.setProperty('--x',SX(p)+'px');L.style.setProperty('--f',String(p/8));L.classList.toggle('is-sel',i===sel);L.classList.toggle('is-home',k>=8);L.classList.toggle('is-lead',order[0]===i&&val(i)>0);
+      L.style.setProperty('--x',SX(p)+'px');L.style.setProperty('--f',String(p/(8+off())));L.classList.toggle('is-sel',i===sel);L.classList.toggle('is-home',k>=8);L.classList.toggle('is-lead',order[0]===i&&val(i)>0);
       
       L.querySelector('.jb-next').textContent=k>=8?'Made it!':(TH()[k+1]-val(i))+' to '+stn(k+1).name;
       var pips=L.querySelectorAll('.jb-pip'),j;for(j=0;j<9;j++)pips[j].classList.toggle('on',j<=k)}
@@ -15517,7 +15531,7 @@ window.Journey=(function(){
       h+='<div class="jb-row"><button class="jb-b" data-a="useSession">Use the session’s teams</button><button class="jb-b" data-a="feed">Add session points ×</button><input class="jb-in jb-sc" data-f="scale" type="number" step="0.05" min="0.05" value="'+S.scale+'" aria-label="Scale"></div></div>'
         +'<div><div class="label jb-pn-l">Points needed to arrive</div>';
       for(i=1;i<9;i++)h+='<div class="jb-row jb-thr-row"><b class="num jb-dg">'+(i+1)+'</b><span class="jb-tl">'+esc(stn(i).name)+'</span><input class="jb-in jb-tv" data-f="thr" data-i="'+i+'" type="number" step="10" value="'+TH()[i]+'"></div>';
-      h+='<div class="jb-row"><span class="jb-tl">Even steps up to</span><input class="jb-in jb-tv" data-f="target" type="number" step="100" value="'+TH()[8]+'"><button class="jb-b" data-a="spread">Spread</button></div></div></div>'
+      h+='<div class="jb-row"><span class="jb-tl">Total score</span><input class="jb-in jb-tv" data-f="target" type="number" step="100" value="'+TH()[8]+'"><button class="jb-b" data-a="spread">Split over 9</button></div></div></div>'
         +'<div class="jb-row jb-pn-f"><button class="jb-b" data-a="reset">Reset all points</button><span class="jb-sp"></span><button class="jb-b on" data-a="panelClose">Done</button></div></div>'}
     else{
       h='<div class="jb-pn"><div class="jb-pn-h display">Carry the board to another laptop</div><div class="label jb-pn-l">This board’s code: copy it (a message to yourself is enough)</div>'
@@ -15538,7 +15552,8 @@ window.Journey=(function(){
     else if(a==='panelClose'){showPanel(null);build()}
     else if(a==='count'){var k=+b.getAttribute('data-k'),L=S.teams.slice(0,k);while(L.length<k)L.push({name:NAMES[L.length],color:COLORS[L.length],pts:0});S.teams=L;S.log=[];sel=0;save();build();showPanel('settings')}
     else if(a==='col'){S.teams[i].color=COLORS[(COLORS.indexOf(S.teams[i].color)+1)%8];save();build();showPanel('settings')}
-    else if(a==='spread'){spread(+root.querySelector('[data-f="target"]').value);showPanel('settings')}
+    else if(a==='spread'){setTotal(root.querySelector('[data-f="target"]').value);showPanel('settings')}
+    else if(a==='total')setTotal(root.querySelector('[data-f="total"]').value)
     else if(a==='useSession'){var st=null;try{st=LOL.state.teams.length?LOL.state.teams:LOL.state.draft.slice(0,LOL.state.settings.teamCount)}catch(er){}if(st){setTeams(st);showPanel('settings')}else toast('No session teams on this page')}
     else if(a==='feed'){var ts=null;try{ts=LOL.state.teams}catch(er){}if(ts&&ts.length){showPanel(null);var got=feed(ts);toast(got?'Added '+got+' session points':'No new session points')}else toast('No session scores yet')}
     else if(a==='reset'){if(!resetArmed){resetArmed=true;b.textContent='Click again to erase all points';setTimeout(function(){resetArmed=false},4000)}else{resetArmed=false;S.teams.forEach(function(t){t.pts=0});S.log=[];S.fed={};save();build();showPanel('settings')}}
@@ -15548,11 +15563,12 @@ window.Journey=(function(){
     else if(a==='import'){var ok2=importCode(root.querySelector('[data-f="inp"]').value);if(ok2){showPanel(null);toast('Board loaded')}else root.querySelector('[data-m="import"]').textContent='That is not a board code. It starts with LOLJ1.'}
   }
   function onInput(e){var t=e.target,f=t.getAttribute('data-f'),i=+t.getAttribute('data-i'),v=t.value;if(!f)return;
+    if(f==='total')return;   /* set on Enter, on leaving the box, or with the button */
     if(f==='custom'){S.custom=Math.round(+String(v).replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[^0-9.-]/g,''))||0;save();paint()}   /* Arabic or Latin digits */
     else if(f==='name'){S.teams[i].name=v.slice(0,14)||NAMES[i];save()}
     else if(f==='pts'){S.teams[i].pts=Math.max(0,Math.round(+v)||0);save()}
     else if(f==='scale'){if(+v>0){S.scale=+v;save()}}
-    else if(f==='thr'){if(liveOn()){S.liveThr=TH().slice();S.liveThr[i]=Math.max(1,Math.round(+v)||0);S.liveThr[0]=0}else S.thr[i]=Math.max(1,Math.round(+v)||0);save()}}
+    else if(f==='thr'){if(liveOn()){S.liveThr=TH().slice();S.liveThr[i]=Math.max(1,Math.round(+v)||0)}else S.thr[i]=Math.max(1,Math.round(+v)||0);save()}}
   /* ---------------------------------------------------------------- open / close / keys */
   function open(){load();clean(S);open_=true;build();root.hidden=false;void root.offsetWidth;root.classList.add('on');
     if(pending){pending=false}}
@@ -15564,13 +15580,13 @@ window.Journey=(function(){
     if(panel){if(c==='Escape'){showPanel(null);build();return true}return true}
     var m=/^(?:Digit|Numpad)([1-8])$/.exec(c);
     if(m){if(+m[1]<=S.teams.length){sel=+m[1]-1;paint()}return true}
-    if(c==='KeyQ'){liveAdd(sel,10);return true}if(c==='KeyW'){liveAdd(sel,50);return true}if(c==='KeyE'){liveAdd(sel,100);return true}if(c==='KeyR'){liveAdd(sel,S.custom);return true}
+    if(c==='KeyQ'){liveAdd(sel,25);return true}if(c==='KeyT'){liveAdd(sel,150);return true}if(c==='KeyW'){liveAdd(sel,50);return true}if(c==='KeyE'){liveAdd(sel,100);return true}if(c==='KeyR'){liveAdd(sel,S.custom);return true}
     if(c==='KeyZ'){undo();return true}
     if(c==='Escape'||c==='Space'||c==='KeyJ'||(c==='KeyS'&&link&&link.active())){close();return true}   /* 5 Dec: Space closes too, so the host's usual key carries on */
     return !(c==='KeyV'||c==='KeyF'||c==='KeyB')}      /* theme, full screen and black screen still belong to the app */
   try{window.addEventListener('keydown',function(e){if(!open_||e.ctrlKey||e.metaKey||e.altKey)return;var tg=e.target,inp=tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
     if(key(e)){e.stopImmediatePropagation();if(!inp||e.code==='Escape'||e.code==='Enter')e.preventDefault()}else if(inp)e.stopImmediatePropagation()},true)}catch(e){}
-  return {link:function(o){link=o;if(open_&&root)paint()},repaint:function(){if(open_&&root)paint()},liveAdd:liveAdd,open:open,close:close,isOpen:function(){return open_},add:add,undo:undo,setTeams:setTeams,rename:rename,setThresholds:setThresholds,spread:spread,
+  return {link:function(o){link=o;if(open_&&root)paint()},repaint:function(){if(open_&&root)paint()},liveAdd:liveAdd,setTotal:setTotal,thresholds:TH,open:open,close:close,isOpen:function(){return open_},add:add,undo:undo,setTeams:setTeams,rename:rename,setThresholds:setThresholds,spread:spread,
     feed:feed,exportCode:exportCode,importCode:importCode,state:function(){return load()},stationOf:stationOf,posOf:function(p){load();return posOf(p)},key:key,
     DEFAULT_THRESHOLDS:DEF_THR,KEY:KEY,_showPanel:function(k){if(open_)showPanel(k)}};
 })();
@@ -24880,7 +24896,7 @@ const SEGTITLES={setup:'Setup',open:'Opening',rules:'How to play',act1:'Part 1 �
 const TEAM_COLORS=['#FF6B6B','#4DABF7','#51CF66','#FFD43B','#CC5DE8','#FF922B','#20C9C9','#F06595'];   /* fixed palette, same eight as the Journey Board */
 const TEAM_NAMES=['Cedars','Olives','Palms','Vines','Lilies','Figs','Wheat','Myrrh'];
 const GAMEKEYS=['r1','r3','r4','r5','r7','r6','final'];   /* in road order (Numbers, The story, Characters, Shelf by shelf, Maps, Wrap up; mapzoom: Maps after the shelves) */
-const GAMEQ={r1:{def:[8,7,5],min:3,max:10},r3:{def:[9,7,6],min:3,max:12},r4:{def:[6,5,5],min:3,max:6},r7:{def:[7,6,5],min:3,max:8}};   /* [60+ min, 45 min, 30 min] */
+const GAMEQ={r1:{def:[8,7,5],min:3,max:10},r3:{def:[8,7,6],min:3,max:12},r4:{def:[6,5,5],min:3,max:6},r7:{def:[8,6,5],min:3,max:8}};   /* [60+ min, 45 min, 30 min] */
 const lenIdx=l=>l===45?1:l===30?2:0;
 const qCount=g=>{const d=GAMEQ[g],v=state.settings.qn&&state.settings.qn[g];return Math.max(d.min,Math.min(d.max,v||d.def[lenIdx(state.settings.length)]))};
 function freshRound(){return{id:'',deck:[],qi:0,phase:'intro',order:[],turn:0,stealTeam:null,locked:[],toggled:[],clue:1,selectedBay:null,clockLeft:0,wagers:{},wrongArmed:false,roundStartScores:{},fstep:1,revealed:false,answerTeam:null,extra:{}}}
@@ -24936,6 +24952,25 @@ function resetStreak(tid){const t=TEAM(tid);if(t)t.streak=0}
 function roundWon(){const r=state.round.roundStartScores||{};return state.teams.map(t=>({t,d:t.score-(r[t.id]!==undefined?r[t.id]:t.score)}))}
 function markRoundStart(){state.round.roundStartScores={};state.teams.forEach(t=>state.round.roundStartScores[t.id]=t.score)}
 function orderByScore(){return state.teams.slice().sort((a,b)=>a.score-b.score||a.id-b.id).map(t=>t.id)}
+/* 26 Dec: teams answer in number order (1, 2, 3, 4, 1…). A click on a team in the bottom bar makes it that team's turn, and the order goes on from there.
+   st.nextTeam = who is up next; it is kept with the scores, so the next round carries on after the last team that played */
+function orderFrom(tid,at){const ids=state.teams.map(t=>t.id),n=ids.length,k=Math.max(0,ids.indexOf(tid)),o=[];at=at||0;for(let j=0;j<n;j++)o[(at+j)%n]=ids[(k+j)%n];return o}
+function turnOrder(st){return orderFrom(st.nextTeam||1,0)}
+function noteTurn(st){const o=st.round.order,i=o.indexOf(st.round.turnTeamId);st.nextTeam=o[(i+1)%o.length]}
+const TURNSEG={r1:10,r3:10,r5:10};
+function pickTurn(tid){
+  const st=state,r=st.round,id=curId();if(!TEAM(tid))return;
+  const say=(a)=>toast(tname(tid)+' '+T(a),1500);
+  if(!TURNSEG[id]||r.id!==id||r.phase==='summary'||r.phase==='door'){st.nextTeam=tid;r.turnTeamId=tid;renderScore();save();say('goes first next');return}
+  const at=id==='r5'?r.turn:r.qi;
+  if(r.phase==='intro'){r.order=orderFrom(tid,0);r.turnTeamId=tid;st.nextTeam=tid;render();say('goes first');return}
+  if(r.phase==='steal'){if(r.stealTeam!==tid){r.stealTeam=tid;Timer.restart(5);render()}say('gets the second try');return}
+  if(r.phase==='revealed'){r.order=orderFrom(tid,at+1);st.nextTeam=tid;save();say('answers the next question');return}
+  if(r.turnTeamId===tid)return;
+  r.order=orderFrom(tid,at);r.turnTeamId=tid;noteTurn(st);
+  if(id!=='r5')Timer.restart(10);else if(r.selectedBay!==null)Timer.restart(10);
+  render();say('answers now');
+}
 function giveDouble(){
   if(!state.teams.length)return;const min=Math.min(...state.teams.map(t=>t.score));
   const low=state.teams.filter(t=>t.score===min);if(low.length===state.teams.length)return;   /* everyone tied: nobody is behind, so nobody gets the double */low.forEach(t=>t.double=true);
@@ -27054,7 +27089,7 @@ function toggleDeutero(){
   const s=cur();if(s.onDeutero)s.onDeutero(state);save();
 }
 const digitOf=c=>{let m=/^(?:Digit|Numpad)(\d)$/.exec(c);return m?+m[1]:null};
-function teamKey(tid,shift){const s=cur();if(!s.teamKeys){toast(s.game?'Click the answer on the screen':'Points only count during a round',1400);return}if(s.key)s.key(state,{code:'Digit'+tid,shiftKey:shift,synthetic:true,preventDefault(){}});}
+function teamKey(tid,shift){const s=cur();if(!s.teamKeys){pickTurn(tid);return}if(s.key)s.key(state,{code:'Digit'+tid,shiftKey:shift,synthetic:true,preventDefault(){}});}
 
 const NumWall={h:null,manual:false,
   open(manual){if(this.h)return;this.h=LOLNumbers.showWall($('#sheet'));this.manual=!!manual},
@@ -27228,7 +27263,9 @@ $('#seg').addEventListener('click',e=>{
   else if(a==='qn'){const k=b.dataset.k,q=GAMEQ[k];st.settings.qn[k]=Math.max(q.min,Math.min(q.max,qCount(k)+(+b.dataset.d)));saveSetup();render()}
   else if(a==='pick'){pickColour(st.draft,st.settings.teamCount,+b.dataset.i,b.dataset.c);setupPal=null;saveSetup();render()}
   else if(a==='test'){const was=st.settings.sound;st.settings.sound=true;Snd.init();if(window.SoundKit&&SoundKit.ready())SoundKit.setMuted(false);Snd.cue('soundCheck');st.settings.sound=was;setTimeout(syncMemMute,6500)}
-  else if(a==='start'){startSession()}
+  else if(a==='start'){const sv=loadSaved();
+    if(sv&&sv.started&&sv.teams.some(t=>t.score>0)&&!b.dataset.sure){b.dataset.sure=1;b.textContent=T('Erase the saved scores? Click again');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=T('Start')}},5000);return}
+    startSession()}
   else if(a==='studyb'){setMode('study')}
   else if(a==='learn'){Study.view='study';setMode('learn')}
   else if(a==='resume'){const sv=loadSaved();if(sv){state=Object.assign(freshState(),sv);state.drill={level:0,shelf:null,book:null,char:null};Pano.setDeutero(state.deutero);
@@ -27242,7 +27279,7 @@ function resumeLabel(sv){try{if(sv.mode==='road'){const R=roadFor(sv.settings),q
 function startSession(){
   const st=state,n=st.settings.teamCount;
   st.teams=st.draft.slice(0,n).map((d,i)=>({id:i+1,name:(d.name||'').trim()||TEAM_NAMES[i],color:d.color,score:0,streak:0,double:false}));
-  st.started=true;st.scoresHidden=false;st.owners={};st.lit={};st.round=freshRound();undoStack.length=0;Object.keys(disp).forEach(k=>delete disp[k]);
+  st.started=true;st.scoresHidden=false;st.owners={};st.lit={};st.round=freshRound();st.nextTeam=1;undoStack.length=0;Object.keys(disp).forEach(k=>delete disp[k]);
   Snd.init();state.played={};try{if(window.Journey)Journey.setTeams(st.teams)}catch(e){}saveSetup();goPos(0,{fresh:true});
 }
 
@@ -27496,7 +27533,7 @@ function r1Deck(){
   return shuffle(SECTIONS).slice(0,n).map(s=>shuffle(secBooks(s.id))[0].id);      /* n different shelves, one book each */
 }
 function r1Start(st){const r=st.round;markRoundStart();Snd.cue('roundStart');r.qi=0;r1Card(st)}
-function r1Card(st){const r=st.round;r.phase='ask';r.turnTeamId=r.order[r.qi%r.order.length];r.stealTeam=null;r.result=null;r.fresh=true;r.wrongSec=null;Timer.restart(10)}
+function r1Card(st){const r=st.round;r.phase='ask';r.turnTeamId=r.order[r.qi%r.order.length];noteTurn(st);r.stealTeam=null;r.result=null;r.fresh=true;r.wrongSec=null;Timer.restart(10)}
 /* John, 23 Dec 2026: the Deuterocanon is shelf 6, so the New Testament is 7 to 11. Keys: 1–5, 7–9, 0 = 10, minus = 11; 6 says it is not in this round */
 function shelfKeyIdx(e,d){if(e.code==='Minus'||e.code==='Equal'||e.code==='NumpadSubtract')return 9;if(d===null)return null;if(d===6){toast('Shelf 6 is the Deuterocanon. It is not in this round.');return -1}if(d===0)return 8;return d<=5?d-1:d-2}
 function r1Judge(st,si){
@@ -27519,9 +27556,9 @@ Seg.r1={pano:'mini',
   game:true,gbtns(st){const p=st.round.phase;return p==='ask'||p==='steal'?gbar([['KeyN','Nobody knows (N)']]):''},
   timerDefault(st){const p=st.round.phase;return p==='ask'?{sec:10}:p==='steal'?{sec:5}:null},
   enter(st,o){if(keepRound('r1',o)){if(['ask','steal'].indexOf(st.round.phase)>=0)Timer.setup(st.round.phase==='ask'?10:5);return}
-    const r=rinit('r1');r.deck=r1Deck();r.order=orderByScore();st.lit={}},
+    const r=rinit('r1');r.deck=r1Deck();r.order=turnOrder(st);r.turnTeamId=r.order[0];st.lit={}},
   counter(st){const r=st.round;return r.phase==='intro'||r.phase==='summary'?'':'Question '+(r.qi+1)+' of '+r.deck.length},
-  hint(st){const p=st.round.phase;return p==='intro'?'Space: first question':p==='revealed'?'Space: next book · Z undo':p==='summary'?'Space: continue':'1–9, 0 = shelf · N nobody knows · T timer · Z undo'},
+  hint(st){const p=st.round.phase;return p==='intro'?'Click a team to start with it · Space: first question':p==='revealed'?'Space: next book · Z undo':p==='summary'?'Space: continue':'1–9, 0 = shelf · N nobody knows · T timer · Z undo'},
   panoCfg(st){return this.cfg(st)},
   cfg(st){const sum=st.round.phase==='summary';return{spine:b=>(sum||st.lit[b.id])?'lit':'dark',label:()=>'lit'}},
   render(st){
@@ -27550,7 +27587,7 @@ Seg.r1={pano:'mini',
 };
 
 /* ============ ROUND 3 — STORY LINE ============ */
-function r3Card(st){const r=st.round;r.phase='ask';r.turnTeamId=r.order[r.qi%r.order.length];r.stealTeam=null;r.result=null;r.fresh=true;r.pickStn=null;Timer.restart(10)}
+function r3Card(st){const r=st.round;r.phase='ask';r.turnTeamId=r.order[r.qi%r.order.length];noteTurn(st);r.stealTeam=null;r.result=null;r.fresh=true;r.pickStn=null;Timer.restart(10)}
 function r3Judge(st,d){
   const r=st.round;if(r.phase!=='ask'&&r.phase!=='steal')return;if(d<1||d>9)return;pushUndo();Timer.pause();
   const q=r.deck[r.qi],ok=STN[d-1]===q.stage,tid=r.phase==='ask'?r.turnTeamId:r.stealTeam;r.pickStn=d-1;
@@ -27570,9 +27607,9 @@ function r3Fx(st){const q=st.round.deck[st.round.qi],stn=STAGES.find(s=>s.id===q
 Seg.r3={pano:'mini',
   game:true,gbtns(st){const p=st.round.phase;return p==='ask'||p==='steal'?gbar([['KeyN','Nobody knows (N)']]):''},
   timerDefault(st){const p=st.round.phase;return p==='ask'?{sec:10}:p==='steal'?{sec:5}:null},
-  enter(st,o){if(keepRound('r3',o)){if(['ask','steal'].indexOf(st.round.phase)>=0)Timer.setup(st.round.phase==='ask'?10:5);return}const r=rinit('r3');r.deck=R3Q.slice(0,qCount('r3'));r.order=orderByScore()},
+  enter(st,o){if(keepRound('r3',o)){if(['ask','steal'].indexOf(st.round.phase)>=0)Timer.setup(st.round.phase==='ask'?10:5);return}const r=rinit('r3');r.deck=R3Q.slice(0,qCount('r3'));r.order=turnOrder(st);r.turnTeamId=r.order[0]},
   counter(st){const r=st.round;return r.phase==='intro'||r.phase==='summary'?'':'Question '+(r.qi+1)+' of '+r.deck.length},
-  hint(st){const p=st.round.phase;return p==='intro'?'Space: first question':p==='revealed'?'Space: next card · Z undo':p==='summary'?'Space: continue':'1–9 = moment · A show answer · N skip · T timer · Z undo'},
+  hint(st){const p=st.round.phase;return p==='intro'?'Click a team to start with it · Space: first question':p==='revealed'?'Space: next card · Z undo':p==='summary'?'Space: continue':'1–9 = moment · A show answer · N skip · T timer · Z undo'},
   render(st){
     const r=st.round;Pano.apply();
     if(r.phase==='intro'){$('#seg').innerHTML=introCard('How it works',['Where in the story does this belong?','Nine moments. Right: +150. Wrong: the next team gets a try for 75.'],'Space starts');return}
@@ -27676,7 +27713,7 @@ Seg.r4={pano:'mini',
 
 /* ============ ROUND 5 — BLACKOUT ============ */
 const litBays=st=>SECTIONS.filter(s=>secBooks(s.id).every(b=>st.lit[b.id]));
-function r5Turn(st){const r=st.round;r.turnTeamId=r.order[r.turn%r.order.length]}
+function r5Turn(st){const r=st.round;r.turnTeamId=r.order[r.turn%r.order.length];noteTurn(st)}
 function r5Light(st,i,tid){
   SECTIONS[i]&&secBooks(SECTIONS[i].id).forEach(b=>st.lit[b.id]=true);if(tid)st.owners[SECTIONS[i].id]=tid;
 }
@@ -27699,10 +27736,10 @@ Seg.r5={pano:'mini',
   game:true,gbtns(st){const r=st.round;return r.phase==='ask'&&r.selectedBay!==null?gbar([['KeyC','Right','ok'],['KeyX','Wrong','bad'],['Escape','Cancel']],'row'):''},
   timerDefault(st){return st.round.phase==='ask'&&st.round.selectedBay!==null?{sec:10}:null},
   enter(st,o){if(keepRound('r5',o)){if(st.round.phase!=='intro'&&st.round.phase!=='summary'){Pano.setMode('hero');sheet.classList.toggle('blackout',st.round.phase==='ask')}return}
-    const r=rinit('r5');r.order=orderByScore();r.turn=0;st.lit={};st.owners={}},
+    const r=rinit('r5');r.order=turnOrder(st);r.turnTeamId=r.order[0];r.turn=0;st.lit={};st.owners={}},
   exit(){sheet.classList.remove('blackout')},
   counter(st){const r=st.round;return r.phase==='ask'||r.phase==='door'?litBays(st).length+' of 10 shelves lit':''},
-  hint(st){const p=st.round.phase;return p==='intro'?'Space: lights off':p==='ask'?'1–9, 0 = pick a shelf · then C = right, X = wrong · Esc cancel · E end round · Z undo':p==='door'?'Space: show it':p==='summary'?'Space: continue':'Space: next'},
+  hint(st){const p=st.round.phase;return p==='intro'?'Click a team to start with it · Space: lights off':p==='ask'?'1–9, 0 = pick a shelf · then C = right, X = wrong · Esc cancel · E end round · Z undo':p==='door'?'Space: show it':p==='summary'?'Space: continue':'Space: next'},
   cfg(st){const r=st.round,lb=litBays(st),sum=r.phase==='summary'||r.phase==='door';
     return{spine:b=>st.lit[b.id]?'lit':'dark',label:i=>(lb.indexOf(SECTIONS[i])>=0?'lit':'dark')+(r.selectedBay===i?' active':''),owner:i=>st.owners[SECTIONS[i].id]?tcol(st.owners[SECTIONS[i].id]):null,floor:i=>lb.indexOf(SECTIONS[i])>=0}},
   panoCfg(st){return this.cfg(st)},
@@ -29148,7 +29185,8 @@ console.assert(Journey.DEFAULT_THRESHOLDS.length===9&&Journey.DEFAULT_THRESHOLDS
   const autoThr=()=>{const g=state.settings.games,per={r1:100,r3:150,r4:300};let M=0;Object.keys(per).forEach(k=>{if(g[k]!==false)M+=qCount(k)*per[k]});if(g.r5!==false)M+=2000;if(g.r6!==false)M+=6*150;
     const T=Math.max(500,Math.round(M/Math.max(1,state.teams.length)*1.2/100)*100);   /* 5 Dec: a strong team (1.2x a fair share of all points) reaches New Creation at the end */return [0].concat(Array.from({length:8},(_,i)=>Math.round(T*(i+1)/8/10)*10))};
   Journey.link({active:live,autoThr,score:n=>{const t=find(n);return t?t.score:0},
-    add:(n,d)=>{const t=find(n);if(!t)return 0;const old=t.score;t.score=Math.max(0,old+d);disp[t.id]=t.score;save();renderScore();return t.score-old}});
+    add:(n,d)=>{const t=find(n);if(!t)return 0;const old=t.score;t.score=Math.max(0,old+d);disp[t.id]=t.score;const real=t.score-old;
+      undoStack.forEach((u,i)=>{const o=JSON.parse(u),x=o.teams.find(y=>y.id===t.id);if(x){x.score=Math.max(0,x.score+real);undoStack[i]=JSON.stringify(o)}});save();renderScore();return t.score-old}});
   const jo=Journey.open;
   Journey.open=function(){if(live()){const J=Journey.state().teams,T=state.teams;
       if(J.length!==T.length||T.some((t,i)=>String(J[i].name).trim().toLowerCase()!==String(t.name).trim().toLowerCase()||J[i].color!==t.color))Journey.setTeams(T)}
