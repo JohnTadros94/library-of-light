@@ -2954,7 +2954,7 @@ html.lol-nozoom #stage{-webkit-user-select:none;user-select:none;-webkit-tap-hig
 .jb-rail,.jb-fill{width:1098px}
 .jb-mi{border-color:var(--ink-soft);color:var(--ink-soft)}.jb-mi:hover{background:var(--ink-soft);color:var(--bg)}
 .jb-lanes .jb-lb{gap:6px}.jb-lanes .jb-lb .jb-p{padding-inline:6px;min-width:52px}
-.jb-tot .jb-in{width:96px!important}.jb-live{left:42px!important;top:94px!important}html[dir=rtl] .jb-nine .jb-nm{font-size:20px}
+.jb-tot .jb-in{width:96px!important}.jb-live,.jb-sub{left:42px!important;top:94px!important;font-size:20px!important}body:has(.jb.on) #qrcorner{display:none!important}.jb-tot .jb-in::placeholder{color:var(--ink-soft);opacity:.45}html[dir=rtl] .jb-nine .jb-nm{font-size:20px}
 .jb-nm{font-size:28px}.jb-nine .jb-seal{transform:scale(.86)}.jb-nine .jb-nm{font-size:26px}.jb-nine .jb-thr{font-size:27px}
 .jb-who{width:280px}
 .jb-who .jb-name{font-size:40px}.jb-who .jb-pts{font-size:52px}
@@ -15476,7 +15476,7 @@ window.Journey=(function(){
     var n=S.teams.length,i,h='',o=OS();
     h+='<div class="jb-bg"></div>';
     h+='<div class="jb-top"><div class="jb-title display">Scores</div><div class="jb-sub">Each team walks through the story as it wins points</div>'
-      +'<div class="jb-tools"><label class="jb-cu jb-tot">Total score:<input class="jb-in" data-f="total" type="text" inputmode="numeric" dir="ltr" value="'+totTxt()+'" placeholder="'+TH()[8]+'" aria-label="Total score"></label><button class="jb-b" data-a="total">Split over 9</button><label class="jb-cu">Custom:<input class="jb-in" data-f="custom" type="text" inputmode="numeric" dir="ltr" value="'+(window.I18N&&I18N.rtl&&I18N.num?I18N.num(String(S.custom)):S.custom)+'" aria-label="Custom points"></label><button class="jb-b jb-undo" data-a="undo">Undo (Z)</button><button class="jb-b" data-a="settings">Settings</button><button class="jb-b" data-a="code">Continue on another laptop</button><button class="jb-b jb-x" data-a="close" aria-label="Close the board">Close ✕</button></div></div>';
+      +'<div class="jb-tools"><label class="jb-cu jb-tot">Total score:<input class="jb-in" data-f="total" type="text" inputmode="numeric" dir="ltr" value="'+totTxt()+'" placeholder="'+TH()[8]+'" aria-label="Total score"></label><button class="jb-b" data-a="total">Split over 9</button><button class="jb-b jb-undo" data-a="undo">Undo (Z)</button><button class="jb-b" data-a="settings">Settings</button><button class="jb-b" data-a="code">Continue on another laptop</button><button class="jb-b jb-x" data-a="close" aria-label="Close the board">Close ✕</button></div></div>';
     /* the track */
     h+='<svg class="jb-svg" viewBox="0 0 1920 1080" aria-hidden="true"><path class="jb-th-g" d="M'+(X0-70)+' 232H'+(X1+70)+'"/><path class="jb-th" d="M'+(X0-70)+' 232H'+(X1+70)+'"/>';
     for(i=0;i<9;i++)h+='<path class="jb-guide" d="M'+SS(i)+' 372V'+(S.bar?950:1040)+'"/>';
@@ -15485,11 +15485,11 @@ window.Journey=(function(){
     h+='</div><div class="jb-lanes n'+n+'" style="--n:'+n+'">';
     for(i=0;i<n;i++)h+='<div class="jb-lane" data-i="'+i+'" style="--team:'+S.teams[i].color+'"><div class="jb-who"><b class="jb-dg jb-tnum num">'+(i+1)+'</b><span class="jb-name display">'+esc(S.teams[i].name)+'</span><span class="jb-pts num"></span><span class="jb-sub2"><span class="jb-rk"></span><span class="jb-next"></span></span></div>'
       +'<div class="jb-rail"></div><div class="jb-fill"></div>'+[0,1,2,3,4,5,6,7,8].map(function(k){return '<i class="jb-pip" style="left:'+SS(k)+'px"></i>'}).join('')
-      +'<div class="jb-lb">'+[-25,25,50,100,150,'c'].map(function(p){return '<button class="jb-p'+(p==='c'?' jb-pc':p<0?' jb-mi':'')+'" data-a="add" data-i="'+i+'" data-p="'+p+'">'+(p==='c'?'Add':p<0?'\u2212'+(-p):'+'+p)+'</button>'}).join('')+'</div>'
+      +'<div class="jb-lb">'+[-25,25,50,100,150].map(function(p){return '<button class="jb-p'+(p==='c'?' jb-pc':p<0?' jb-mi':'')+'" data-a="add" data-i="'+i+'" data-p="'+p+'">'+(p==='c'?'Add':p<0?'\u2212'+(-p):'+'+p)+'</button>'}).join('')+'</div>'
       +'<div class="jb-tok"><span>'+esc(window.I18N&&I18N.initial?I18N.initial(S.teams[i].name):S.teams[i].name.charAt(0).toUpperCase())+'</span><em class="jb-fl"></em></div></div>';
     h+='</div>';
     h+='<div class="jb-live"><span>These buttons change the real score</span></div>';
-    h+='<div class="jb-hint">1–'+n+' pick a team · Q +25 · W +50 · E +100 · T +150 · R custom · Z undo · Esc close</div>';
+    h+='<div class="jb-hint">1–'+n+' pick a team · Q +25 · W +50 · E +100 · T +150 · Z undo · Esc close</div>';
     h+='<div class="jb-arr" hidden></div><div class="jb-panel" hidden></div><div class="jb-toast"></div>';
     root.innerHTML=h;root.classList.toggle('jb-nine',!!off());root.classList.add('jb-raw');paint();void root.offsetWidth;root.classList.remove('jb-raw')}
   function paint(){
@@ -15527,7 +15527,7 @@ window.Journey=(function(){
     if(kind==='settings'){
       h='<div class="jb-pn"><div class="jb-pn-h display">Board settings</div><div class="jb-pn-cols"><div><div class="label jb-pn-l">Teams</div><div class="jb-row">'
         +[2,3,4,5,6,7,8].map(function(k){return '<button class="jb-b'+(k===S.teams.length?' on':'')+'" data-a="count" data-k="'+k+'">'+k+'</button>'}).join('')+'</div>';
-      for(i=0;i<S.teams.length;i++)h+='<div class="jb-row"><b class="num jb-dg">'+(i+1)+'</b><button class="jb-sw" data-a="col" data-i="'+i+'" style="background:'+S.teams[i].color+'" aria-label="Colour"></button><input class="jb-in jb-tn" data-f="name" data-i="'+i+'" maxlength="14" value="'+esc(S.teams[i].name)+'"><input class="jb-in jb-tp" data-f="pts" data-i="'+i+'" type="number" value="'+S.teams[i].pts+'" aria-label="Points"></div>';
+      for(i=0;i<S.teams.length;i++)h+='<div class="jb-row"><b class="num jb-dg">'+(i+1)+'</b><button class="jb-sw" data-a="col" data-i="'+i+'" style="background:'+S.teams[i].color+'" aria-label="Colour"></button><input class="jb-in jb-tn" data-f="name" data-i="'+i+'" maxlength="14" value="'+esc(S.teams[i].name)+'"><input class="jb-in jb-tp" data-f="pts" data-i="'+i+'" type="number" value="'+val(i)+'" aria-label="Points"></div>';
       h+='<div class="jb-row"><button class="jb-b" data-a="useSession">Use the session’s teams</button><button class="jb-b" data-a="feed">Add session points ×</button><input class="jb-in jb-sc" data-f="scale" type="number" step="0.05" min="0.05" value="'+S.scale+'" aria-label="Scale"></div></div>'
         +'<div><div class="label jb-pn-l">Points needed to arrive</div>';
       for(i=1;i<9;i++)h+='<div class="jb-row jb-thr-row"><b class="num jb-dg">'+(i+1)+'</b><span class="jb-tl">'+esc(stn(i).name)+'</span><input class="jb-in jb-tv" data-f="thr" data-i="'+i+'" type="number" step="10" value="'+TH()[i]+'"></div>';
@@ -15556,7 +15556,7 @@ window.Journey=(function(){
     else if(a==='total')setTotal(root.querySelector('[data-f="total"]').value)
     else if(a==='useSession'){var st=null;try{st=LOL.state.teams.length?LOL.state.teams:LOL.state.draft.slice(0,LOL.state.settings.teamCount)}catch(er){}if(st){setTeams(st);showPanel('settings')}else toast('No session teams on this page')}
     else if(a==='feed'){var ts=null;try{ts=LOL.state.teams}catch(er){}if(ts&&ts.length){showPanel(null);var got=feed(ts);toast(got?'Added '+got+' session points':'No new session points')}else toast('No session scores yet')}
-    else if(a==='reset'){if(!resetArmed){resetArmed=true;b.textContent='Click again to erase all points';setTimeout(function(){resetArmed=false},4000)}else{resetArmed=false;S.teams.forEach(function(t){t.pts=0});S.log=[];S.fed={};save();build();showPanel('settings')}}
+    else if(a==='reset'){if(!resetArmed){resetArmed=true;b.textContent='Click again to erase all points';setTimeout(function(){resetArmed=false},4000)}else{resetArmed=false;S.teams.forEach(function(t,j){if(liveOn())link.add(t.name,-val(j));t.pts=0});S.log=[];lLog=[];S.fed={};save();build();showPanel('settings')}}
     else if(a==='copy'){var ta=root.querySelector('[data-f="out"]'),m=root.querySelector('[data-m="copy"]');ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(er){}
       try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(function(){m.textContent='Copied.'},function(){})}catch(er){}
       m.textContent=ok?'Copied.':'Selected: press Ctrl+C (Cmd+C) to copy.'}
@@ -15566,7 +15566,7 @@ window.Journey=(function(){
     if(f==='total')return;   /* set on Enter, on leaving the box, or with the button */
     if(f==='custom'){S.custom=Math.round(+String(v).replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[^0-9.-]/g,''))||0;save();paint()}   /* Arabic or Latin digits */
     else if(f==='name'){S.teams[i].name=v.slice(0,14)||NAMES[i];save()}
-    else if(f==='pts'){S.teams[i].pts=Math.max(0,Math.round(+v)||0);save()}
+    else if(f==='pts'){if(liveOn())link.add(S.teams[i].name,Math.max(0,Math.round(+v)||0)-val(i));else S.teams[i].pts=Math.max(0,Math.round(+v)||0);save()}
     else if(f==='scale'){if(+v>0){S.scale=+v;save()}}
     else if(f==='thr'){if(liveOn()){S.liveThr=TH().slice();S.liveThr[i]=Math.max(1,Math.round(+v)||0)}else S.thr[i]=Math.max(1,Math.round(+v)||0);save()}}
   /* ---------------------------------------------------------------- open / close / keys */
@@ -15580,13 +15580,13 @@ window.Journey=(function(){
     if(panel){if(c==='Escape'){showPanel(null);build();return true}return true}
     var m=/^(?:Digit|Numpad)([1-8])$/.exec(c);
     if(m){if(+m[1]<=S.teams.length){sel=+m[1]-1;paint()}return true}
-    if(c==='KeyQ'){liveAdd(sel,25);return true}if(c==='KeyT'){liveAdd(sel,150);return true}if(c==='KeyW'){liveAdd(sel,50);return true}if(c==='KeyE'){liveAdd(sel,100);return true}if(c==='KeyR'){liveAdd(sel,S.custom);return true}
+    if(c==='KeyQ'){liveAdd(sel,25);return true}if(c==='KeyT'){liveAdd(sel,150);return true}if(c==='KeyW'){liveAdd(sel,50);return true}if(c==='KeyE'){liveAdd(sel,100);return true}
     if(c==='KeyZ'){undo();return true}
     if(c==='Escape'||c==='Space'||c==='KeyJ'||(c==='KeyS'&&link&&link.active())){close();return true}   /* 5 Dec: Space closes too, so the host's usual key carries on */
     return !(c==='KeyV'||c==='KeyF'||c==='KeyB')}      /* theme, full screen and black screen still belong to the app */
   try{window.addEventListener('keydown',function(e){if(!open_||e.ctrlKey||e.metaKey||e.altKey)return;var tg=e.target,inp=tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
     if(key(e)){e.stopImmediatePropagation();if(!inp||e.code==='Escape'||e.code==='Enter')e.preventDefault()}else if(inp)e.stopImmediatePropagation()},true)}catch(e){}
-  return {link:function(o){link=o;if(open_&&root)paint()},repaint:function(){if(open_&&root)paint()},liveAdd:liveAdd,setTotal:setTotal,thresholds:TH,open:open,close:close,isOpen:function(){return open_},add:add,undo:undo,setTeams:setTeams,rename:rename,setThresholds:setThresholds,spread:spread,
+  return {link:function(o){link=o;if(open_&&root)paint()},repaint:function(){if(open_&&root)paint()},liveAdd:liveAdd,takePoints:function(){load();var a=S.teams.map(function(t){return t.pts});S.teams.forEach(function(t){t.pts=0});S.log=[];save();return a},setTotal:setTotal,thresholds:TH,open:open,close:close,isOpen:function(){return open_},add:add,undo:undo,setTeams:setTeams,rename:rename,setThresholds:setThresholds,spread:spread,
     feed:feed,exportCode:exportCode,importCode:importCode,state:function(){return load()},stationOf:stationOf,posOf:function(p){load();return posOf(p)},key:key,
     DEFAULT_THRESHOLDS:DEF_THR,KEY:KEY,_showPanel:function(k){if(open_)showPanel(k)}};
 })();
@@ -27280,7 +27280,7 @@ function startSession(){
   const st=state,n=st.settings.teamCount;
   st.teams=st.draft.slice(0,n).map((d,i)=>({id:i+1,name:(d.name||'').trim()||TEAM_NAMES[i],color:d.color,score:0,streak:0,double:false}));
   st.started=true;st.scoresHidden=false;st.owners={};st.lit={};st.round=freshRound();st.nextTeam=1;undoStack.length=0;Object.keys(disp).forEach(k=>delete disp[k]);
-  Snd.init();state.played={};try{if(window.Journey)Journey.setTeams(st.teams)}catch(e){}saveSetup();goPos(0,{fresh:true});
+  Snd.init();state.played={};try{if(window.Journey){Journey.setTeams(st.teams);Journey.takePoints().forEach((p,i)=>{if(st.teams[i])st.teams[i].score=p})}}catch(e){}saveSetup();goPos(0,{fresh:true});
 }
 
 /* ---------- OPEN (Wow #1) ---------- */
@@ -29180,15 +29180,18 @@ console.assert(Journey.DEFAULT_THRESHOLDS.length===9&&Journey.DEFAULT_THRESHOLDS
    the same amount; the board tells the feed so it never counts those points twice. Rounds still feed the board at the feed's scale. */
 (function(){
   const live=()=>!!(state.started&&state.teams&&state.teams.length);
-  const find=n=>state.teams.find(t=>String(t.name).trim().toLowerCase()===String(n).trim().toLowerCase());
+  /* 26 Dec: opened from the home screen, the board shows and changes the SAVED game's scores, so Continue brings the same numbers */
+  let saved=null;
+  const sess=()=>live()?state:saved,on=()=>!!sess();
+  const find=n=>(sess()?sess().teams:[]).find(t=>String(t.name).trim().toLowerCase()===String(n).trim().toLowerCase());
   /* the stations scale to the session and the number of teams, evenly spaced, rounded to tens */
   const autoThr=()=>{const g=state.settings.games,per={r1:100,r3:150,r4:300};let M=0;Object.keys(per).forEach(k=>{if(g[k]!==false)M+=qCount(k)*per[k]});if(g.r5!==false)M+=2000;if(g.r6!==false)M+=6*150;
-    const T=Math.max(500,Math.round(M/Math.max(1,state.teams.length)*1.2/100)*100);   /* 5 Dec: a strong team (1.2x a fair share of all points) reaches New Creation at the end */return [0].concat(Array.from({length:8},(_,i)=>Math.round(T*(i+1)/8/10)*10))};
-  Journey.link({active:live,autoThr,score:n=>{const t=find(n);return t?t.score:0},
-    add:(n,d)=>{const t=find(n);if(!t)return 0;const old=t.score;t.score=Math.max(0,old+d);disp[t.id]=t.score;const real=t.score-old;
+    const T=Math.max(500,Math.round(M/Math.max(1,(sess()||state).teams.length)*1.2/100)*100);   /* 5 Dec: a strong team (1.2x a fair share of all points) reaches New Creation at the end */return [0].concat(Array.from({length:8},(_,i)=>Math.round(T*(i+1)/8/10)*10))};
+  Journey.link({active:on,autoThr,score:n=>{const t=find(n);return t?t.score:0},
+    add:(n,d)=>{const t=find(n);if(!t)return 0;const old=t.score;t.score=Math.max(0,old+d);const real=t.score-old;if(!live()){lsSet(SKEY,JSON.stringify(saved));return real}disp[t.id]=t.score;
       undoStack.forEach((u,i)=>{const o=JSON.parse(u),x=o.teams.find(y=>y.id===t.id);if(x){x.score=Math.max(0,x.score+real);undoStack[i]=JSON.stringify(o)}});save();renderScore();return t.score-old}});
   const jo=Journey.open;
-  Journey.open=function(){if(live()){const J=Journey.state().teams,T=state.teams;
+  Journey.open=function(){saved=null;if(!live()){const v=loadSaved();if(v&&v.started&&v.teams&&v.teams.length)saved=v}if(on()){const J=Journey.state().teams,T=sess().teams;
       if(J.length!==T.length||T.some((t,i)=>String(J[i].name).trim().toLowerCase()!==String(t.name).trim().toLowerCase()||J[i].color!==t.color))Journey.setTeams(T)}
     return jo.apply(Journey,arguments)};
   Overlay.score=function(){if(Journey.isOpen()){Journey.close();return}Overlay.close();Snd.init();Journey.open()};
