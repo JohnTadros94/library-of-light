@@ -1907,6 +1907,7 @@ html[dir=rtl] .cg-p b{font-size:18px;line-height:1.2}
 #qrhome.step .qrh-in{gap:20px}
 #qrhome.step .qrh-u{font-size:44px}
 #qrhome.step .qrh-k{display:none}
+body:has(.jb.on) #qrhome.step,body:has(#nbTime.on) #qrhome.step{display:none!important}   /* Scores and Timeline open over the code */
 #stage[data-seg=qr] #scorebar{visibility:hidden}
 /* plain words (Nov 2026): why the 1 / 3 / 7 days work; what the code numbers count */
 .t3-why{margin:4px 0 0;font-size:19px;line-height:1.3;font-style:italic;color:var(--ink-soft,var(--ink))}
@@ -10448,7 +10449,7 @@ window.I18N_AR_UX={
   "of 10 shelves done ·":"من ١٠ رفوف خلصوا •","to go":"فاضلين","Next shelf":"الرف الجاي","The story, in order":"القصة بالترتيب",
   "The ending":"النهاية","Lights down":"النور يهدى","From Adam to Jesus":"من آدم للمسيح","Four hundred quiet years":"أربعمية سنة سكوت","The cross at the door":"الصليب عند الباب",
   /* rules card */
-  "Five rounds, then one last question.":"خمس جولات، وبعدهم سؤال أخير.","Talk it over quietly. Only the captain answers.":"اتكلموا مع بعض بالراحة. الكابتن بس هو اللي يجاوب.",
+  "If a team gets it wrong, the next team can try for half the points.":"لو فريق غلط، الفريق اللي بعده يجرّب على نص النقط.","Three rounds of questions.":"٣ جولات أسئلة.","Teams answer in order: 1, 2, 3, 4.":"الفرق بتجاوب بالترتيب: ١، ٢، ٣، ٤.","Five rounds, then one last question.":"خمس جولات، وبعدهم سؤال أخير.","Talk it over quietly. Only the captain answers.":"اتكلموا مع بعض بالراحة. الكابتن بس هو اللي يجاوب.",
   "Know the answer? The captain stands up and shouts the team name.":"عارفين الإجابة؟ الكابتن يقف ويقول اسم الفريق بصوت عالي.",
   "Three right answers in a row = 50 extra points.":"٣ إجابات صح ورا بعض = ٥٠ نقطة زيادة.","The team with the fewest points goes first.":"الفريق اللي نقطه أقل يبدأ.",
   "Let’s hear you: every team, shout your name!":"يلا نسمعكم: كل فريق يقول اسمه بصوت عالي!",
@@ -24921,7 +24922,7 @@ function roadSig(){try{let h=5381;const s=[60,45,30].map(k=>ROADS[k].map(x=>x.id
 function save(){if(!state.started||state.mode==='setup')return;   /* the home screen never overwrites the game it can continue */
   lsSet(SKEY,JSON.stringify(Object.assign({},state,{sig:roadSig()})))}
 function staleSave(){const s=lsGet(SKEY);if(!s)return false;try{const o=JSON.parse(s);return !!(o&&o.started&&o.sig!==roadSig())}catch(e){return false}}
-function loadSaved(){const s=lsGet(SKEY);if(!s)return null;try{const o=JSON.parse(s);return o&&o.v===2&&o.sig===roadSig()?normState(o):null}catch(e){return null}}
+function loadSaved(){const s=lsGet(SKEY);if(!s)return null;try{const o=JSON.parse(s);if(!(o&&o.v===2&&o.sig===roadSig()))return null;const n=normState(o);if(n.mode==='road'){const L=roadFor(n.settings);if(n.pos>L.length-1){n.pos=L.length-1;n.step=0}if(!L.some(x=>x.seg==='final'))n.scoresHidden=false}return n}catch(e){return null}}
 const TEAM=id=>state.teams.find(t=>t.id===id);
 const tcol=id=>(TEAM(id)||{color:'#888'}).color;
 const tname=id=>(TEAM(id)||{name:'?'}).name;
@@ -27234,7 +27235,7 @@ Seg.setup={pano:'none',noBar:true,
       h+='<div class="display osect">Options</div>'
                 +'<div class="orow"><span class="label">Rounds</span>'+gm+'</div>'
         +'<div class="orow"><span class="label">Questions</span>'+(qs||'<span class="tip2">-</span>')+'</div>'
-        +'<div class="orow'+(g.final===false?' off':'')+'"><span class="label">Last question</span>'+FINALQ.map(f=>'<button class="btn'+(f.id===st.settings.finalQ?' on':'')+'" data-act="fq" data-k="'+f.id+'">'+({F1:'The 11 shelves in order',F2:'The 12 Minor Prophets',F3:'Law, Gospels, Malachi and Revelation'})[f.id]+'</button>').join('')+'</div>'
+        +'<div class="orow'+(g.final===false?' off':'')+'"'+(onR('final')?'':' hidden style="display:none"')+'><span class="label">Last question</span>'+FINALQ.map(f=>'<button class="btn'+(f.id===st.settings.finalQ?' on':'')+'" data-act="fq" data-k="'+f.id+'">'+({F1:'The 11 shelves in order',F2:'The 12 Minor Prophets',F3:'Law, Gospels, Malachi and Revelation'})[f.id]+'</button>').join('')+'</div>'
         +'<div class="orow"><span class="label">Sound</span><button class="btn'+(st.settings.sound?' on':'')+'" data-act="snd">'+(st.settings.sound?'On':'Off')+'</button>'+'<button class="btn" data-act="test">Test sound</button></div>'
         +'<div class="orow"><span class="label">Sound style</span>'+[['cathedral','Cathedral'],['classic','Classic']].map(x=>'<button class="btn'+((st.settings.soundStyle||'cathedral')===x[0]?' on':'')+'" data-act="sty" data-k="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'
         +Heart.optsRows(st)
@@ -27324,7 +27325,7 @@ Seg.open={pano:'hero',
 };
 
 /* ---------- RULES (one card, six lines at once) ---------- */
-const RULELINES=['Five rounds, then one last question.','Talk it over quietly. Only the captain answers.','In some rounds you take turns. In others, the first captain standing answers. The screen tells you which.','Three right answers in a row = 50 extra points.','The team with the fewest points goes first.','Let\u2019s hear you: every team, shout your name!'];
+const RULELINES=['Three rounds of questions.','Talk it over quietly. Only the captain answers.','If a team gets it wrong, the next team can try for half the points.','Three right answers in a row = 50 extra points.','Teams answer in order: 1, 2, 3, 4.','Let\u2019s hear you: every team, shout your name!'];
 const SPEAKER_SVG='<svg viewBox="0 0 40 40" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h7l9-7v24l-9-7H7z" fill="currentColor"/><path d="M29 13c3 4 3 10 0 14M33 9c5 6 5 16 0 22"/></svg>';
 Seg.rules={pano:'mini',
   enter(){Snd.cue('chapter')},
@@ -28356,7 +28357,9 @@ function trimRoad(R){let k=0;const out=road75(R).filter(s=>!TRIM_OUT(s)&&!(s.seg
   out.forEach((s,i)=>{if(s.seg==='open'||s.seg==='rules')out[i]=Object.assign({},s,{act:9},s.id==='co-1'?{dur:40}:s.id==='co-5'?{dur:53}:{})});   /* the Intro section */
   /* 24 Dec: no ending scenes; after the scores come the summary sheet and the big QR code */
   for(let i=out.length-1;i>=0;i--){const s=out[i];if(s.seg==='finale'||s.id==='take-1')out.splice(i,1);else if(s.id==='take-0')out[i]=Object.assign({},s,{label:['Summary sheet']})}
-  if(!out.some(s=>s.id==='qr-end'))out.push({id:'qr-end',act:7,seg:'qr',type:'qrend',label:['Take it home'],dur:60,tr:'fade'});
+  /* 26 Dec: the Wrap up section is gone (title, fast round, last question, winner, summary sheet). Only the QR code stays, right after Maps */
+  for(let i=out.length-1;i>=0;i--)if(out[i].act===7)out.splice(i,1);
+  if(!out.some(s=>s.id==='qr-end'))out.push({id:'qr-end',act:4,seg:'qr',type:'qrend',label:['Take it home'],dur:60,tr:'fade'});
   im=out.findIndex(s=>s.id==='act-maps');
   if(im>=0&&!out.some(s=>s.seg==='maps2'))out.splice(im+1,0,...MAP2_STEPS());
   return out.map(s=>{if(s.type==='game'&&/^Round \d+$/.test(s.label[0]||'')){k++;return Object.assign({},s,{label:['Round '+k].concat(s.label.slice(1))})}return s})}
@@ -29672,8 +29675,8 @@ SEGTITLES.maps2='Maps';
 I18N.onChange(()=>{try{if(state.mode!=='road')return;const sp=curStep();if(sp&&(sp.seg==='open'||sp.type==='actcard'||sp.seg==='maps2'))render({from:null,dir:-1})}catch(e){console.error(e)}});
 
 console.assert(window.ShukriScenes&&window.Maps2&&window.SHUKRI_IMG&&Object.keys(SHUKRI_IMG).length===10,'shukri: scenes, maps and the 10 pictures are built in');
-console.assert((()=>{const R=trimRoad(fullRoad60()),i=R.findIndex(s=>s.id==='act-maps'),M=R.filter(s=>s.seg==='maps2');return i>0&&M.length===11&&R[i+1].id==='map2-ot-0'&&R[i+11].id==='map2-nt-4'&&M.every(s=>s.act===4)&&R.filter(s=>s.act===4).length===12})(),'shukri: the Maps part is its card and the two maps, 11 presses');
-console.assert(lenOf({length:30})===60&&nParts()===7,'one presentation: every start plays the 60+ road, 7 parts');
+console.assert((()=>{const R=trimRoad(fullRoad60()),i=R.findIndex(s=>s.id==='act-maps'),M=R.filter(s=>s.seg==='maps2');return i>0&&M.length===11&&R[i+1].id==='map2-ot-0'&&R[i+11].id==='map2-nt-4'&&M.every(s=>s.act===4)&&R.filter(s=>s.act===4&&s.seg!=='qr').length===12})(),'shukri: the Maps part is its card and the two maps, 11 presses');
+console.assert(lenOf({length:30})===60&&nParts()===6,'one presentation: every start plays the 60+ road, 6 parts');
 
 /* ---- 76-timeline.js ---- */
 /* =====================================================================
